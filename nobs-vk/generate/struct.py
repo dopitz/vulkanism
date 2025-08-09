@@ -12,6 +12,8 @@ def parse_struct(t):
     member = []
     requires = []
     for m in t.findall("./member"):
+        if "api" in m.attrib and m.attrib["api"] != "vulkan":
+            continue
         d = decl.parse_decl(m)
         member.append(d)
         if not d.type in tid.ctypes and not d.type in requires: requires.append(d.type)

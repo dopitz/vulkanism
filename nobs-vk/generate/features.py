@@ -1,10 +1,13 @@
-import enum
+import vkenum
 import typeid as tid
 
 ignored_types = ["vk_platform",
         "VK_API_VERSION",
         "VK_API_VERSION_1_0",
         "VK_API_VERSION_1_1",
+        "VK_API_VERSION_1_2",
+        "VK_API_VERSION_1_3",
+        "VK_API_VERSION_1_4",
         "VK_VERSION_MAJOR",
         "VK_VERSION_MINOR",
         "VK_VERSION_PATCH",
@@ -19,10 +22,10 @@ def parse_require(r, types, cmds, extnumber, extnames, feature):
         types.require(r.attrib["name"])
     
     elif r.tag == "enum":
-        if r.attrib["name"].endswith("EXTENSION_NAME"):
-            extnames.type.member.append(enum.EnMember(r.attrib["name"], r.attrib["value"], "&str"))
-        else:
-            enum.parse_extend_enum(r, types, extnumber)
+        if r.attrib["name"].endswith("EXTENSION_NAME") and "value" in r.attrib:
+            extnames.type.member.append(vkenum.EnMember(r.attrib["name"], r.attrib["value"], "&str"))
+        elif "extends" in r.attrib:
+            vkenum.parse_extend_enum(r, types, extnumber)
 
     
     elif r.tag == "command":

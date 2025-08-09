@@ -3,7 +3,7 @@ from os.path import realpath, dirname
 
 import basetype
 import handle
-import enum
+import vkenum
 import struct
 import typeid
 import commands
@@ -18,8 +18,8 @@ root = tree.getroot()
 
 types = typeid.Types(root)
 
-enum.parse_enums(root, types)
-apiconst = enum.parse_api_constants(root)
+vkenum.parse_enums(root, types)
+apiconst = vkenum.parse_api_constants(root)
 struct.parse_impldbg(types)
 
 cmds = commands.Commands(root)
@@ -28,10 +28,43 @@ cmds = commands.Commands(root)
 
 features.require_feature(root, "VK_VERSION_1_0", types, cmds)
 features.require_feature(root, "VK_VERSION_1_1", types, cmds)
+features.require_feature(root, "VK_VERSION_1_2", types, cmds)
+features.require_feature(root, "VK_VERSION_1_3", types, cmds)
+features.require_feature(root, "VK_VERSION_1_4", types, cmds)
 
-exceptext = []
+exceptext = [
+    "VK_OHOS_surface",
+    "VK_KHR_video_queue",
+    "VK_KHR_video_decode_queue",
+    "VK_KHR_video_encode_queue",
+    "VK_KHR_video_decode_av1",
+    "VK_KHR_video_encode_av1",
+    "VK_KHR_video_decode_h264",
+    "VK_KHR_video_encode_h264",
+    "VK_KHR_video_decode_h265",
+    "VK_KHR_video_encode_h265",
+    "VK_KHR_video_decode_vp9",
+    "VK_KHR_video_encode_vp9",
+    "VK_KHR_video_maintenance1",
+    "VK_KHR_video_maintenance2",
+    "VK_KHR_video_encode_intra_refresh",
+    "VK_KHR_video_encode_quantization_map",
+    "VK_QNX_screen_surface",
+    "VK_QNX_external_memory_screen_buffer",
+    "VK_QNX_screen_surface",
+    "VK_NV_external_sci_sync",
+    "VK_NV_external_sci_sync2",
+    "VK_NV_external_memory_sci_buf",
+    "VK_LUNARG_direct_driver_loading",
+    "VK_EXT_metal_objects",
+    "VK_EXT_metal_surface",
+    "VK_EXT_directfb_surface",
+    "VK_EXT_full_screen_exclusive",
+    "VK_GGP_stream_descriptor_surface",
+    "VK_GGP_frame_token",
+]
 
-extnames = typeid.Type("EXTENSION_NAMES", "enum", enum.En("", []), [])
+extnames = typeid.Type("EXTENSION_NAMES", "enum", vkenum.En("", []), [])
 for ext in root.findall("./extensions/extension"):
     if features.is_empty_extension(ext): continue
     if ext.attrib["name"] in exceptext: continue
@@ -187,11 +220,11 @@ for t in types.get_types(["basetype"], True):
 
 f.write("\n")
 f.write("\n")
-f.write(enum.write_enum(types, apiconst))
+f.write(vkenum.write_enum(types, apiconst))
 
 f.write("\n")
 f.write("\n")
-f.write(enum.write_enum(types, extnames))
+f.write(vkenum.write_enum(types, extnames))
 
 f.write("\n")
 f.write("\n")
@@ -210,7 +243,7 @@ f.write("\n")
 f.write("\n")
 
 for t in types.get_types(["bitmask", "enum"], True):
-    f.write(enum.write_enum(types, t) + "\n")
+    f.write(vkenum.write_enum(types, t) + "\n")
 
 f.write("\n")
 f.write("\n")
@@ -229,7 +262,7 @@ f.write("\n")
 
 f.write(cmds.write(types))
 
-f.write(enum.write_result(types))
+f.write(vkenum.write_result(types))
 
 f.write("\n\n")
 f.write("pub mod device;\n")

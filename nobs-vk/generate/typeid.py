@@ -5,7 +5,7 @@ from collections import namedtuple
 import decl
 import basetype
 import handle
-import enum
+import vkenum
 import struct
 import funcptr
 import exttypes
@@ -55,6 +55,9 @@ class Types:
     def __init__(self, root):
 
         def add_type(t):
+            if not t:
+                return
+
             if t.alias:
                 self.aliases[t.alias] = t.type
                 return
@@ -70,8 +73,8 @@ class Types:
         add_category = {}
         add_category["basetype"] = lambda t : basetype.parse_basetype(t)
         add_category["handle"] = lambda t : handle.parse_handle(t)
-        add_category["bitmask"] = lambda t : enum.parse_bitmask(t)
-        add_category["enum"] = lambda t : enum.parse_enum(t)
+        add_category["bitmask"] = lambda t : vkenum.parse_bitmask(t)
+        add_category["enum"] = lambda t : vkenum.parse_enum(t)
         add_category["union"] = lambda t : struct.parse_struct(t)
         add_category["struct"] = lambda t : struct.parse_struct(t)
 
@@ -83,6 +86,7 @@ class Types:
                 cat = t.attrib["category"]
                 if not cat in add_category:
                     continue
+
                 add_type(add_category[cat](t))
 
         for f in funcptr.get_ptrs():
@@ -125,7 +129,7 @@ class Types:
 
         if not name in self.types:
             if not name.startswith("extern \"system\""):
-                print "TYPE NOT FOUND " + name
+                print("TYPE NOT FOUND " + name)
             return
 
         if not self.used[name]:

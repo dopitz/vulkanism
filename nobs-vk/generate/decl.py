@@ -1,6 +1,6 @@
 from collections import namedtuple
 
-import enum
+import vkenum
 
 Decl = namedtuple('Decl', 'name type decl')
 
@@ -22,7 +22,7 @@ def parse_typemods(decl, name, typename):
         decl = decl.replace("const", "")
         n = decl.strip("[]")
         if not n.isdigit():
-            n = enum.format_enum_name(n) + " as usize"
+            n = vkenum.format_enum_name(n) + " as usize"
         return "[#typename; " + n + "]"
   
     # pointer or value type

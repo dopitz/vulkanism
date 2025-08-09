@@ -29,7 +29,7 @@ class Commands:
 
                 proto = c.find("proto")
                 if proto == None:
-                    print "no proto"
+                    print("no proto")
 
                 name = proto.find("name").text
                 ret = proto.find("type").text
@@ -37,6 +37,8 @@ class Commands:
                 requires = [ret]
                 params = []
                 for p in c.findall("param"):
+                    if "api" in p.attrib and p.attrib["api"] != "vulkan":
+                        continue
                     d = decl.parse_decl(p)
                     params.append(d)
                     if not d.type in tid.ctypes and not d.type in requires: requires.append(d.type)
@@ -51,7 +53,7 @@ class Commands:
             name = self.aliases[name]
 
         if not name in self.commands:
-            print "COMMAND NOT FOUND " + name
+            print("COMMAND NOT FOUND " + name)
             return []
 
         if not self.used[name]:
@@ -102,7 +104,7 @@ class Commands:
             numbers = f.replace("VK_VERSION_", "").split("_")
             s += "pub const " + f[3:] + ": u32 = make_version!(" + numbers[0] + ", " + numbers[1] + ", 0);\n"
 
-	def write_cmds():
+        def write_cmds():
             def params(cmd, flags = ""):
                 s = ""
                 for i in range(0, len(cmd.proto.params)):
@@ -240,15 +242,15 @@ class Commands:
                 s += for_each(doit, "device")
                 return s
 
-	    def indent(text, prefix):
-        	def prefixed_lines():
-        	    for line in text.splitlines(True):
-        	        yield (prefix + line)
-        	return ''.join(prefixed_lines())
+            def indent(text, prefix):
+                def prefixed_lines():
+                    for line in text.splitlines(True):
+                        yield (prefix + line)
+                return ''.join(prefixed_lines())
 
 
             # struct definition
-	    s = ""
+            s = ""
             s += "\n"
             s += "\n"
             s += for_each_command(lambda cmd: fn_typedef(cmd))
@@ -365,7 +367,7 @@ class Commands:
             s += "static mut vklib: Option<*mut VkLib> = None;\n"
             s += "\n"
             s += for_each_command(lambda cmd: call_static(cmd))
-	    return s
+            return s
 
         s += "\n"
         s += "\n"

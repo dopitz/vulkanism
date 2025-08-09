@@ -30,7 +30,11 @@ def get_ptrs():
         tid.maketype("PFN_vkDebugUtilsMessengerCallbackEXT", 
             "funcpointer", 
             "extern \"system\" fn(messageSeverity: DebugUtilsMessageSeverityFlagBitsEXT, messageTypes: DebugUtilsMessageTypeFlagsEXT, pCallbackData: *const DebugUtilsMessengerCallbackDataEXT, pUserData: *mut c_void) -> Bool32", 
-            ["VkDebugUtilsMessageSeverityFlagBitsEXT", "VkDebugUtilsMessageTypeFlagsEXT", "VkDebugUtilsMessengerCallbackDataEXT"])
+            ["VkDebugUtilsMessageSeverityFlagBitsEXT", "VkDebugUtilsMessageTypeFlagsEXT", "VkDebugUtilsMessengerCallbackDataEXT"]),
+        tid.maketype("PFN_vkDeviceMemoryReportCallbackEXT", 
+            "funcpointer", 
+            "extern \"system\" fn(pCallbackData: *const DeviceMemoryReportCallbackDataEXT, pUserData: *mut c_void )", 
+            ["VkDeviceMemoryReportCallbackDataEXT"])
         ]
 
 

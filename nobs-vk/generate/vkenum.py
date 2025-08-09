@@ -24,7 +24,7 @@ def format_enum_value(val):
     ty = "u32"
     if "." in val:
         ty = "f64"
-    if val.endswith("f"):
+    if val.endswith("f") or (val.endswith("F") and not val.startswith("0x")):
         ty = "f32"
         val = val[:-1]
     if val.endswith("ULL"):
@@ -43,8 +43,8 @@ def format_enum_value(val):
     
     return (ty, val + suf)
 
-def format_enum_bitpos(val):
-    return ("u32", hex(1 << int(val)) + "u32")
+def format_enum_bitpos(val, intt):
+    return (intt, hex(1 << int(val)) + intt)
 
 def format_enum_extoffset(ext, offset, dir):
     return dir + str(1000000000 + 1000 * (int(ext) - 1) + int(offset))
@@ -66,32 +66,39 @@ def parse_bitmask(t):
     if "requires" in t.attrib:
         requires.append(t.attrib["requires"])
 
+
     return tid.maketype(t.find("name").text, "bitmask", En(t.find("type").text, []), requires)
 
-def parse_enum_member(en):
+def parse_enum_member(en, intt):
     member = []
     for e in en.findall("./enum"):
         if "value" in e.attrib:
             v = format_enum_value(e.attrib["value"])
             member.append(EnMember(e.attrib["name"], v[1], v[0]))
         if "bitpos" in e.attrib:
-            v = format_enum_bitpos(e.attrib["bitpos"])
+            v = format_enum_bitpos(e.attrib["bitpos"], intt)
             member.append(EnMember(e.attrib["name"], v[1], v[0]))
     return member
 
 def parse_enums(root, types):
     for en in root.findall("./enums"):
         name = en.attrib["name"]
+
+        intt = "u32"
+        if "bitwidth" in en.attrib and en.attrib["bitwidth"] == "64":
+            intt = "u64"
+
+
         if name in types.types:
             t = types.types[name]
             e = t.type
-            types.types[name] = tid.Type(name, t.category, En(t.type.intt, parse_enum_member(en)), t.requires)
+            types.types[name] = tid.Type(name, t.category, En(intt, parse_enum_member(en, intt)), t.requires)
 
 def parse_api_constants(root):
     name = "API Constants"
     for en in root.findall("./enums"):
         if en.attrib["name"] == name:
-            return tid.Type(name, "enum", En("", parse_enum_member(en)), [])
+            return tid.Type(name, "enum", En("", parse_enum_member(en, "")), [])
 
 def parse_extend_enum(e, types, extnumber):
     if not "extends" in e.attrib: return
@@ -102,7 +109,7 @@ def parse_extend_enum(e, types, extnumber):
     if e.attrib["name"] in map(lambda m: m.name, t.type.member): return
 
     if "bitpos" in e.attrib:
-        v = format_enum_bitpos(e.attrib["bitpos"])
+        v = format_enum_bitpos(e.attrib["bitpos"], t.type.intt)
         t.type.member.append(EnMember(e.attrib["name"], v[1], v[0]))
     if "offset" in e.attrib:
         if "extnumber" in e.attrib: extnumber = e.attrib["extnumber"]
